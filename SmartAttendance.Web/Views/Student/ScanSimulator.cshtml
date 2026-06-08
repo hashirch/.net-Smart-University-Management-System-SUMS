@@ -1,0 +1,34 @@
+@model SmartAttendance.Core.DTOs.ScanAttendanceRequest
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "QR Code Scanner Simulator";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm fade-in-up">
+            <div class="card-header bg-primary text-white py-3 text-center">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-qrcode me-2"></i>QR Code Scan Simulator</h5>
+            </div>
+            <div class="card-body p-4 text-center">
+                <p class="text-muted mb-4">Since you are testing in a desktop browser, paste the unique **QR Token** from the active teacher's QR Code session below to simulate a successful mobile camera scan.</p>
+
+                <form asp-action="ScanSimulator" method="post" class="text-start">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="font-size: 0.9rem;"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="QRToken" class="form-label font-weight-bold text-muted">Active QR Token</label>
+                        <input asp-for="QRToken" class="form-control form-control-lg text-center font-monospace" placeholder="e.g. fd4e82..." required />
+                        <span asp-validation-for="QRToken" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 font-weight-semibold shadow-sm pulse-animation">
+                        Simulate Camera Scan <i class="fa fa-mobile-screen-button ms-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

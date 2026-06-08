@@ -1,0 +1,155 @@
+@model SmartAttendance.Core.DTOs.DashboardStatsDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="font-weight-bold mb-1">University Administration</h2>
+        <p class="text-muted m-0">Overview of university enrollment and attendance rates</p>
+    </div>
+</div>
+
+<!-- Stats Counter Rows -->
+<div class="row g-4 mb-5 fade-in-up">
+    <!-- Total Students Card -->
+    <div class="col-md-3">
+        <div class="card border-0 stat-card students">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Total Students</h6>
+                <h2 class="m-0 font-weight-bold" style="color: #2b5c8f;">@Model.TotalStudents</h2>
+                <i class="fa fa-user-graduate stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Teachers Card -->
+    <div class="col-md-3">
+        <div class="card border-0 stat-card teachers">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Total Faculty</h6>
+                <h2 class="m-0 font-weight-bold" style="color: #3f9050;">@Model.TotalTeachers</h2>
+                <i class="fa fa-chalkboard-teacher stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Courses Card -->
+    <div class="col-md-3">
+        <div class="card border-0 stat-card">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Total Courses</h6>
+                <h2 class="m-0 font-weight-bold" style="color: #900C3F;">@Model.TotalCourses</h2>
+                <i class="fa fa-book stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Sessions Card -->
+    <div class="col-md-3">
+        <div class="card border-0 stat-card sessions">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Active Sessions</h6>
+                <h2 class="m-0 font-weight-bold" style="color: #d1822c;">@Model.TotalSessions</h2>
+                <i class="fa fa-qrcode stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4 fade-in-up">
+    <!-- Monthly Attendance Trend -->
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header">
+                <i class="fa fa-chart-line me-2 text-primary"></i> Monthly Attendance Trends (%)
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Comparison Chart -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header">
+                <i class="fa fa-chart-bar me-2 text-success"></i> Course Attendance Averages
+            </div>
+            <div class="card-body">
+                <canvas id="courseChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Monthly trend chart
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        const monthlyLabels = @Html.Raw(Json.Serialize(Model.MonthlyLabels));
+        const monthlyValues = @Html.Raw(Json.Serialize(Model.MonthlyValues));
+
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Attendance rate',
+                    data: monthlyValues,
+                    borderColor: '#900C3F',
+                    backgroundColor: 'rgba(144, 12, 63, 0.05)',
+                    tension: 0.3,
+                    fill: true,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { callback: value => value + '%' }
+                    }
+                }
+            }
+        });
+
+        // Course chart
+        const courseCtx = document.getElementById('courseChart').getContext('2d');
+        const courseLabels = @Html.Raw(Json.Serialize(Model.CourseLabels));
+        const courseValues = @Html.Raw(Json.Serialize(Model.CourseValues));
+
+        new Chart(courseCtx, {
+            type: 'bar',
+            data: {
+                labels: courseLabels,
+                datasets: [{
+                    label: 'Attendance Rate',
+                    data: courseValues,
+                    backgroundColor: 'rgba(43, 92, 143, 0.85)',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { callback: value => value + '%' }
+                    }
+                }
+            }
+        });
+    </script>
+}

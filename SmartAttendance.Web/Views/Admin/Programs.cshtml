@@ -1,0 +1,58 @@
+@model IEnumerable<SmartAttendance.Core.DTOs.ProgramDto>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Manage Programs";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="font-weight-bold mb-1">Programs</h2>
+        <p class="text-muted m-0">Manage university degree programs and durations</p>
+    </div>
+    <div>
+        <a asp-action="CreateProgram" class="btn btn-primary"><i class="fa fa-plus me-2"></i>Add Program</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm fade-in-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Program Name</th>
+                        <th>Duration (Years)</th>
+                        <th>Department</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No programs registered.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4"><strong>@item.ProgramName</strong></td>
+                                <td>@item.Duration Years</td>
+                                <td><span class="badge bg-light text-dark border">@item.DepartmentName</span></td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="EditProgram" asp-route-id="@item.ProgramId" class="btn btn-sm btn-outline-primary me-2"><i class="fa fa-edit"></i> Edit</a>
+                                    <form asp-action="DeleteProgram" asp-route-id="@item.ProgramId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this program?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i> Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

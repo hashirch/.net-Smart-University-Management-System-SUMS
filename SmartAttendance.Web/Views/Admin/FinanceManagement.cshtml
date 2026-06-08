@@ -1,0 +1,180 @@
+@model List<SmartAttendance.Core.Entities.FeeChallan>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Financial Accounts & Aid Review";
+    var aidApps = (List<SmartAttendance.Core.Entities.FinancialAidApplication>)ViewBag.FinancialAidApplications;
+}
+
+<div class="row justify-content-center fade-in-up">
+    <!-- Financial Aid / Scholarship Applications Section -->
+    <div class="col-md-11 mb-4">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header text-white py-3 bg-dark">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-hand-holding-usd me-2"></i>Financial Aid &amp; Scholarship Requests</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Student</th>
+                                <th>Roll Number</th>
+                                <th>Monthly Family Income</th>
+                                <th>Requested Waiver</th>
+                                <th>Need Justification</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end pe-4" style="width: 220px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (aidApps == null || !aidApps.Any())
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">No pending financial aid requests.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var app in aidApps)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><strong>@app.Student.User.FullName</strong></td>
+                                        <td><code>@app.Student.RollNumber</code></td>
+                                        <td>Rs. @app.IncomeDetails.ToString("N0")</td>
+                                        <td><strong>Rs. @app.RequestedAmount.ToString("N0")</strong></td>
+                                        <td><small class="text-wrap d-block" style="max-width: 200px;">@app.Reason</small></td>
+                                        <td class="text-center">
+                                            @if (app.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                            else if (app.Status == "Approved")
+                                            {
+                                                <span class="badge bg-success">Approved</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Rejected</span>
+                                            }
+                                        </td>
+                                        <td class="pe-4 text-end">
+                                            @if (app.Status == "Pending")
+                                            {
+                                                <form asp-action="ApproveFinancialAid" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@app.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-success font-weight-semibold">Approve</button>
+                                                </form>
+                                                <form asp-action="RejectFinancialAid" method="post" class="d-inline ms-1">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@app.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger font-weight-semibold">Reject</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">Processed</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fee Challans and Payment Records Section -->
+    <div class="col-md-11">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header text-white py-3" style="background-color: var(--primary-color);">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-file-invoice-dollar me-2"></i>Invoice Billing &amp; Payment Records</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Challan No</th>
+                                <th>Student</th>
+                                <th>Billing Description</th>
+                                <th>Due Date</th>
+                                <th>Amount (Rs.)</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end pe-4">Payment Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">No fee challans found.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var challan in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><code>CH-@challan.Id.ToString("D5")</code></td>
+                                        <td>
+                                            <strong>@challan.Student.User.FullName</strong>
+                                            <span class="d-block small text-muted">Roll: @challan.Student.RollNumber</span>
+                                        </td>
+                                        <td>@challan.Description <span class="badge bg-light text-dark">Sem @challan.Semester</span></td>
+                                        <td>@challan.DueDate.ToString("yyyy-MM-dd")</td>
+                                        <td><strong>Rs. @challan.Amount.ToString("N0")</strong></td>
+                                        <td class="text-center">
+                                            @if (challan.Status == "Paid")
+                                            {
+                                                <span class="badge bg-success py-1.5 px-2.5">Paid</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger py-1.5 px-2.5">Unpaid</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            @if (challan.Status == "Unpaid")
+                                            {
+                                                <form asp-action="RecordPayment" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@challan.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-primary py-1 px-2.5 font-weight-semibold">
+                                                        Record Payment
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">Cleared</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

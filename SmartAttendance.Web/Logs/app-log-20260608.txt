@@ -1,0 +1,55 @@
+2026-06-08 00:17:32.763 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 00:17:34.912 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 00:17:34.917 +05:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-06-08 00:17:34.917 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 00:17:34.975 +05:00 [INF] Database successfully seeded.
+2026-06-08 00:19:10.726 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 00:22:53.043 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 00:22:53.673 +05:00 [INF] Database successfully seeded.
+2026-06-08 00:23:18.698 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 00:31:47.363 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 00:31:47.994 +05:00 [INF] Database successfully seeded.
+2026-06-08 00:32:01.119 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 00:32:52.368 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 00:32:52.998 +05:00 [INF] Database successfully seeded.
+2026-06-08 00:33:02.057 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 00:42:38.921 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 00:42:39.562 +05:00 [INF] Database successfully seeded.
+2026-06-08 00:42:55.481 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 22:00:25.124 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 22:00:29.269 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:00:29.280 +05:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-06-08 22:00:29.281 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:00:29.423 +05:00 [INF] Database successfully seeded.
+2026-06-08 22:00:38.425 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 22:02:36.295 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 22:02:37.444 +05:00 [INF] Database successfully seeded.
+2026-06-08 22:02:51.432 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 22:03:25.494 +05:00 [WRN] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-06-08 22:15:58.522 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 22:16:01.177 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:16:02.164 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:16:02.171 +05:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-06-08 22:16:02.171 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:16:02.384 +05:00 [INF] Database successfully seeded.
+2026-06-08 22:16:26.560 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 22:16:28.547 +05:00 [WRN] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-06-08 22:17:02.815 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 22:17:04.041 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:17:04.113 +05:00 [INF] Database successfully seeded.
+2026-06-08 22:17:15.328 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 22:17:18.109 +05:00 [WRN] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-06-08 22:32:05.555 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 22:32:08.309 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:32:09.331 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:32:09.338 +05:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-06-08 22:32:09.338 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:32:09.568 +05:00 [INF] Database successfully seeded.
+2026-06-08 22:34:38.740 +05:00 [INF] Using SQLite Database Fallback on Linux.
+2026-06-08 22:34:41.437 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:34:42.448 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:34:42.455 +05:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-06-08 22:34:42.456 +05:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-06-08 22:34:42.689 +05:00 [INF] Database successfully seeded.
+2026-06-08 22:34:53.096 +05:00 [WRN] Failed to determine the https port for redirect.
+2026-06-08 22:34:55.312 +05:00 [WRN] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.

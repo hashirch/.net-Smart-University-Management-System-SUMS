@@ -1,0 +1,133 @@
+@model SmartAttendance.Core.DTOs.StudentDashboardDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="font-weight-bold mb-1">My Attendance Tracker</h2>
+        <p class="text-muted m-0">Track your attendance averages, details, and reports</p>
+    </div>
+    <div>
+        <a asp-action="ExportPdf" class="btn btn-primary"><i class="fa fa-file-pdf me-2"></i>Download PDF Report</a>
+    </div>
+</div>
+
+<!-- Stats Counter Rows -->
+<div class="row g-4 mb-5 fade-in-up">
+    <div class="col-md-3">
+        <div class="card border-0 stat-card">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Total Classes</h6>
+                <h2 class="m-0 font-weight-bold" style="color: var(--text-color);">@Model.TotalClasses</h2>
+                <i class="fa fa-layer-group stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 stat-card students">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Present</h6>
+                <h2 class="m-0 font-weight-bold" style="color: Colors.Green.Medium;">@Model.PresentClasses</h2>
+                <i class="fa fa-check-circle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 stat-card sessions">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Late Scans</h6>
+                <h2 class="m-0 font-weight-bold" style="color: Colors.Amber.Medium;">@Model.LateClasses</h2>
+                <i class="fa fa-clock stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 stat-card" style="border-left-color: @(Model.AttendancePercentage >= 75 ? "#3f9050" : "#d93025") !important;">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Attendance Rate</h6>
+                <h2 class="m-0 font-weight-bold" style="color: @(Model.AttendancePercentage >= 75 ? "#3f9050" : "#d93025");">@Model.AttendancePercentage%</h2>
+                <i class="fa fa-percent stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5 fade-in-up">
+    <!-- Course Averages -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent">
+                <i class="fa fa-book me-2 text-primary"></i> Course Progress Breakdown
+            </div>
+            <div class="card-body">
+                @if (!Model.CourseSummaries.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <p class="m-0">You are currently not enrolled in any courses.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var course in Model.CourseSummaries)
+                    {
+                        var statusColor = course.AttendancePercentage >= 75 ? "bg-success" : "bg-danger";
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="font-weight-semibold">@course.CourseName (<strong>@course.CourseCode</strong>)</span>
+                                <span class="font-weight-bold" style="color: @(course.AttendancePercentage >= 75 ? "#3f9050" : "#d93025");">@course.AttendancePercentage%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar @statusColor" role="progressbar" style="width: @course.AttendancePercentage%;" aria-valuenow="@course.AttendancePercentage" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.75rem;">
+                                <span>Attended: @(course.PresentClasses + course.LateClasses) / @course.TotalClasses Classes</span>
+                                <span>Status: @(course.AttendancePercentage >= 75 ? "Safe" : "Shortage Alert")</span>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Doughnut chart -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent">
+                <i class="fa fa-chart-pie me-2 text-success"></i> Attendance Split
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="splitChart" style="max-height: 220px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Doughnut split chart
+        const ctx = document.getElementById('splitChart').getContext('2d');
+        const present = @Model.PresentClasses;
+        const late = @Model.LateClasses;
+        const absent = @Model.AbsentClasses;
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Present', 'Late', 'Absent'],
+                datasets: [{
+                    data: [present, late, absent],
+                    backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    </script>
+}

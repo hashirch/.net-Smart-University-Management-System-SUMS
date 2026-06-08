@@ -1,0 +1,62 @@
+@model SmartAttendance.Core.DTOs.CourseDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Add Course";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm fade-in-up">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-plus me-2"></i>Add Course</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="CreateCourse" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="CourseCode" class="form-label font-weight-bold text-muted">Course Code</label>
+                        <input asp-for="CourseCode" class="form-control" placeholder="e.g. CS-201" required />
+                        <span asp-validation-for="CourseCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CourseName" class="form-label font-weight-bold text-muted">Course Title</label>
+                        <input asp-for="CourseName" class="form-control" placeholder="e.g. Database Systems" required />
+                        <span asp-validation-for="CourseName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CreditHours" class="form-label font-weight-bold text-muted">Credit Hours</label>
+                            <input asp-for="CreditHours" type="number" min="1" max="5" class="form-control" placeholder="e.g. 4" required />
+                            <span asp-validation-for="CreditHours" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Semester" class="form-label font-weight-bold text-muted">Semester</label>
+                            <input asp-for="Semester" type="number" min="1" max="8" class="form-control" placeholder="e.g. 4" required />
+                            <span asp-validation-for="Semester" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="TeacherId" class="form-label font-weight-bold text-muted">Assign Instructor (Faculty)</label>
+                        <select asp-for="TeacherId" class="form-select">
+                            <option value="">-- Unassigned / Select Teacher --</option>
+                            @foreach (var teacher in ViewBag.Teachers)
+                            {
+                                <option value="@teacher.Id">@teacher.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="TeacherId" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Courses" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-2"></i>Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Course <i class="fa fa-save ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

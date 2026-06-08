@@ -1,0 +1,109 @@
+@model IEnumerable<SmartAttendance.Core.DTOs.AttendanceRecordDto>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = $"Class Register - {ViewBag.CourseName}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary mb-2"><i class="fa fa-arrow-left me-1"></i> Back to Dashboard</a>
+        <h2 class="font-weight-bold mb-1">Class Attendance Register</h2>
+        <p class="text-muted m-0">Course: <strong>@ViewBag.CourseName</strong> | Manage and update attendance logs manually</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm fade-in-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Record Date</th>
+                        <th>Marking Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No students enrolled or recorded for this session.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4"><strong>@item.RollNumber</strong></td>
+                                <td>@item.StudentName</td>
+                                <td>@item.AttendanceDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>
+                                    <!-- AJAX dropdown status update -->
+                                    <select class="form-select form-select-sm status-select font-weight-semibold" 
+                                            data-session-id="@item.SessionId" 
+                                            data-student-id="@item.StudentId" 
+                                            style="max-width: 150px;"
+                                            onchange="updateAttendance(this)">
+                                        <option value="Present" selected="@(item.Status == "Present")" class="text-success font-weight-bold">Present</option>
+                                        <option value="Late" selected="@(item.Status == "Late")" class="text-warning font-weight-bold">Late</option>
+                                        <option value="Absent" selected="@(item.Status == "Absent" || string.IsNullOrEmpty(item.Status))" class="text-danger font-weight-bold">Absent</option>
+                                    </select>
+                                    
+                                    <span class="spinner-border spinner-border-sm text-primary ms-2 d-none" role="status"></span>
+                                    <span class="badge bg-success ms-2 d-none save-indicator"><i class="fa fa-check"></i> Saved</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateAttendance(selectElement) {
+            const sessionId = $(selectElement).attr('data-session-id');
+            const studentId = $(selectElement).attr('data-student-id');
+            const status = $(selectElement).val();
+            const spinner = $(selectElement).siblings('.spinner-border');
+            const indicator = $(selectElement).siblings('.save-indicator');
+
+            // Show spinner
+            spinner.removeClass('d-none');
+            indicator.addClass('d-none');
+
+            // Perform AJAX call
+            $.ajax({
+                url: '/Teacher/MarkManual',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    sessionId: sessionId,
+                    studentId: studentId,
+                    status: status
+                },
+                success: function (response) {
+                    spinner.addClass('d-none');
+                    if (response.success) {
+                        indicator.removeClass('d-none');
+                        setTimeout(() => {
+                            indicator.addClass('d-none');
+                        }, 2000);
+                    } else {
+                        alert(response.message || "An error occurred while saving.");
+                    }
+                },
+                error: function () {
+                    spinner.addClass('d-none');
+                    alert("Network error. Failed to save attendance changes.");
+                }
+            });
+        }
+    </script>
+}
+<!-- Anti-forgery tokens for Ajax calls -->
+@Html.AntiForgeryToken()

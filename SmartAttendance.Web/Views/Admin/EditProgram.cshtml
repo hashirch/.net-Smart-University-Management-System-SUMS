@@ -1,0 +1,49 @@
+@model SmartAttendance.Core.DTOs.ProgramDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Edit Program";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm fade-in-up">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-edit me-2"></i>Edit Program</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="EditProgram" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ProgramId" />
+
+                    <div class="mb-3">
+                        <label asp-for="ProgramName" class="form-label font-weight-bold text-muted">Program Name</label>
+                        <input asp-for="ProgramName" class="form-control" required />
+                        <span asp-validation-for="ProgramName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Duration" class="form-label font-weight-bold text-muted">Duration (Years)</label>
+                        <input asp-for="Duration" type="number" min="1" max="6" class="form-control" required />
+                        <span asp-validation-for="Duration" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DepartmentId" class="form-label font-weight-bold text-muted">Department</label>
+                        <select asp-for="DepartmentId" class="form-select" required>
+                            @foreach (var dept in (IEnumerable<SmartAttendance.Core.Entities.Department>)ViewBag.Departments)
+                            {
+                                <option value="@dept.DepartmentId" selected="@(dept.DepartmentId == Model.DepartmentId)">@dept.DepartmentName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Programs" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-2"></i>Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Changes <i class="fa fa-save ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

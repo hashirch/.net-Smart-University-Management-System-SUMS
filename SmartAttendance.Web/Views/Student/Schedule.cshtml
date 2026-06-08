@@ -1,0 +1,83 @@
+@model List<SmartAttendance.Core.Entities.Course>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "My Class Timetable";
+}
+
+<div class="row fade-in-up">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header text-white py-4 text-center" 
+                 style="background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));">
+                <i class="fa fa-calendar-alt fs-1 mb-2"></i>
+                <h3 class="m-0 font-weight-bold">My Class Schedule</h3>
+                <p class="m-0 text-white-50 mt-1 fs-6">Timetable for your registered courses this semester</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Day</th>
+                                <th>Timing</th>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Instructor</th>
+                                <th class="text-end pe-4">Credit Hours</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa fa-calendar-times fs-2 mb-2 d-block text-muted"></i>
+                                        You are not currently enrolled in any courses for scheduling.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                // Order by day of week (Monday to Friday)
+                                var orderedSchedule = Model
+                                    .OrderBy(c => c.ScheduleDay == "Monday" ? 1 : 
+                                                 c.ScheduleDay == "Tuesday" ? 2 : 
+                                                 c.ScheduleDay == "Wednesday" ? 3 : 
+                                                 c.ScheduleDay == "Thursday" ? 4 : 
+                                                 c.ScheduleDay == "Friday" ? 5 : 6)
+                                    .ToList();
+
+                                foreach (var course in orderedSchedule)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <span class="badge bg-primary-light text-primary font-weight-bold py-2 px-3" 
+                                                  style="color: var(--primary-color) !important; background-color: var(--primary-light) !important;">
+                                                @course.ScheduleDay
+                                            </span>
+                                        </td>
+                                        <td><strong>@course.ScheduleTime</strong></td>
+                                        <td><code>@course.CourseCode</code></td>
+                                        <td><span class="font-weight-semibold">@course.CourseName</span></td>
+                                        <td>
+                                            @if (course.Teacher != null && course.Teacher.User != null)
+                                            {
+                                                <span>@course.Teacher.User.FullName</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Unassigned</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">@course.CreditHours Credits</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

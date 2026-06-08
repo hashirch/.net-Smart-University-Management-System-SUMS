@@ -1,0 +1,126 @@
+@model List<SmartAttendance.Core.DTOs.AvailableCourseDto>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Course Registration";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <div class="col-md-10">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header text-white py-4 text-center d-flex flex-column align-items-center justify-content-center"
+                 style="background: linear-gradient(135deg, #0d9488, #0b7a70);">
+                <i class="fa fa-book-open fs-1 mb-2"></i>
+                <h3 class="m-0 font-weight-bold">Course Registration Portal</h3>
+                <p class="m-0 text-white-50 mt-1 fs-6">Enroll in the courses offered for your semester status</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Course Code</th>
+                                <th>Course Title</th>
+                                <th class="text-center">Semester</th>
+                                <th class="text-center">Capacity</th>
+                                <th class="text-center">Credit Hours</th>
+                                <th class="text-end pe-4">Registration Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa fa-inbox fs-2 mb-2 d-block text-muted"></i>
+                                        No courses are currently available for registration in your semester.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var course in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><strong>@course.CourseCode</strong></td>
+                                        <td>
+                                            <div class="font-weight-semibold">@course.CourseName</div>
+                                            <small class="text-muted">Department of @course.DepartmentName</small>
+                                        </td>
+                                        <td class="text-center">Semester @course.Semester</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark border py-1.5 px-2.5 font-weight-semibold">
+                                                @course.EnrollmentCount / @course.Capacity
+                                            </span>
+                                        </td>
+                                        <td class="text-center">@course.CreditHours Credits</td>
+                                        <td class="text-end pe-4">
+                                            @if (course.IsEnrolled)
+                                            {
+                                                <span class="badge bg-success py-2 px-3 me-2"><i class="fa fa-check-circle me-1"></i>Enrolled</span>
+                                                <form asp-action="Drop" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="courseId" value="@course.CourseId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-1.5 px-3 font-weight-semibold">
+                                                        <i class="fa fa-trash me-1"></i>Drop
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (course.IsWaitlisted)
+                                            {
+                                                <span class="badge bg-warning text-dark py-2 px-3 me-2"><i class="fa fa-hourglass-half me-1"></i>Waitlisted</span>
+                                                <form asp-action="Drop" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="courseId" value="@course.CourseId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-1.5 px-3 font-weight-semibold">
+                                                        <i class="fa fa-trash me-1"></i>Leave Waitlist
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (course.EnrollmentCount >= course.Capacity)
+                                            {
+                                                <form asp-action="Waitlist" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="courseId" value="@course.CourseId" />
+                                                    <button type="submit" class="btn btn-sm btn-warning py-1.5 px-3 font-weight-semibold text-dark">
+                                                        <i class="fa fa-clock me-1"></i>Waitlist Course
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="Enroll" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="courseId" value="@course.CourseId" />
+                                                    <button type="submit" class="btn btn-sm btn-primary py-1.5 px-3 font-weight-semibold">
+                                                        <i class="fa fa-user-plus me-1"></i>Register Course
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

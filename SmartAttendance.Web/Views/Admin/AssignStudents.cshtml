@@ -1,0 +1,89 @@
+@model IEnumerable<SmartAttendance.Web.Controllers.EnrollmentSelectionViewModel>
+@{
+    Layout = "_Layout";
+    var course = (SmartAttendance.Core.Entities.Course)ViewBag.Course;
+    ViewData["Title"] = $"Enroll Students - {course.CourseName}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="font-weight-bold mb-1">Enroll Students</h2>
+        <p class="text-muted m-0">Course: <strong>@course.CourseName (@course.CourseCode)</strong> | Semester: @course.Semester</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm fade-in-up">
+    <div class="card-body p-4">
+        <form asp-action="AssignStudents" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="courseId" value="@course.CourseId" />
+
+            <p class="text-muted mb-3">Check the students you wish to enroll in this course. Unchecked students will be removed.</p>
+
+            <div class="table-responsive mb-4" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover align-middle">
+                    <thead class="sticky-top bg-white" style="z-index: 10;">
+                        <tr>
+                            <th width="40" class="ps-3">
+                                <input type="checkbox" id="selectAll" class="form-check-input" />
+                            </th>
+                            <th>Roll Number</th>
+                            <th>Full Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">No students found in Semester @course.Semester.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3">
+                                        <input type="checkbox" name="studentIds" value="@item.StudentId" class="form-check-input student-checkbox" checked="@item.IsEnrolled" />
+                                    </td>
+                                    <td><strong>@item.RollNumber</strong></td>
+                                    <td>@item.FullName</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Courses" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-2"></i>Cancel</a>
+                <button type="submit" class="btn btn-primary" @(Model.Any() ? "" : "disabled")>Save Enrollments <i class="fa fa-save ms-1"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Select/Deselect all checkboxes
+            $('#selectAll').on('click', function () {
+                $('.student-checkbox').prop('checked', this.checked);
+            });
+
+            // If a single checkbox is unchecked, selectAll should be unchecked
+            $('.student-checkbox').on('change', function () {
+                if ($('.student-checkbox:checked').length === $('.student-checkbox').length) {
+                    $('#selectAll').prop('checked', true);
+                } else {
+                    $('#selectAll').prop('checked', false);
+                }
+            });
+            
+            // Trigger check on load
+            if ($('.student-checkbox:checked').length === $('.student-checkbox').length && $('.student-checkbox').length > 0) {
+                $('#selectAll').prop('checked', true);
+            }
+        });
+    </script>
+}

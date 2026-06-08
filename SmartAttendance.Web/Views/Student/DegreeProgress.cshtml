@@ -1,0 +1,157 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Graduation Progress & Degree Requirements";
+    var transcript = (SmartAttendance.Core.DTOs.StudentTranscriptDto)ViewBag.Transcript;
+    var requirements = (List<SmartAttendance.Core.Entities.ProgramRequirement>)ViewBag.Requirements;
+    var progressPercentage = ViewBag.ProgressPercentage;
+    var standing = ViewBag.AcademicStanding;
+}
+
+<div class="row fade-in-up">
+    <!-- Summary Header Cards -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="p-3 rounded-circle bg-primary-light text-primary me-3">
+                    <i class="fa fa-graduation-cap fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1">Academic Program</h6>
+                    <h5 class="m-0 font-weight-bold">@transcript.ProgramName</h5>
+                    <small class="text-muted">@transcript.DepartmentName</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                @{
+                    string standingBadgeColor = standing == "Good Standing" ? "success" : (standing == "Academic Warning" ? "warning text-dark" : "danger");
+                }
+                <div class="p-3 rounded-circle bg-light text-@standingBadgeColor me-3">
+                    <i class="fa fa-shield-halved fa-2x"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1">Academic Standing</h6>
+                    <h5 class="m-0 font-weight-bold text-@standingBadgeColor">@standing</h5>
+                    <small class="text-muted">Based on CGPA: @transcript.CGPA</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-12 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="p-3 rounded-circle bg-light text-info me-3">
+                    <i class="fa fa-award fa-2x"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1">Cumulative CGPA</h6>
+                    <h5 class="m-0 font-weight-bold">@transcript.CGPA / 4.00</h5>
+                    <small class="text-muted">Total Credits Earned: @transcript.TotalCreditsEarned</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row fade-in-up">
+    <!-- Credit Progress Bar -->
+    <div class="col-md-12 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-chart-bar me-2"></i>Graduation Credit Progress</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="font-weight-semibold">Progress toward Degree Requirements</span>
+                    <span class="font-weight-bold">@transcript.TotalCreditsEarned Credits Earned / @progressPercentage% Completed</span>
+                </div>
+                <div class="progress mb-3" style="height: 25px; border-radius: 8px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" 
+                         style="width: @progressPercentage%; background-color: var(--primary-color);" 
+                         aria-valuenow="@progressPercentage" aria-valuemin="0" aria-valuemax="100">
+                         @progressPercentage%
+                    </div>
+                </div>
+                <p class="text-muted m-0"><i class="fa fa-info-circle me-1"></i> A minimum of 130 credit hours is required for BS graduation in your program.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row fade-in-up">
+    <!-- Course Audit Checklist -->
+    <div class="col-md-12 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-tasks me-2"></i>Program Degree Audit</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Course Code</th>
+                                <th>Course Title</th>
+                                <th class="text-center">Credits Required</th>
+                                <th class="text-center">Core Requirement</th>
+                                <th class="text-end pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (requirements == null || !requirements.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No program requirements defined.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var req in requirements)
+                                {
+                                    var transcriptCourse = transcript.Courses.FirstOrDefault(c => c.CourseCode == req.CourseCode);
+                                    bool completed = transcriptCourse != null && transcriptCourse.Grade != "F" && transcriptCourse.Grade != null;
+                                    bool inProgress = transcriptCourse != null && transcriptCourse.Grade == null;
+
+                                    <tr>
+                                        <td class="ps-4"><strong>@req.CourseCode</strong></td>
+                                        <td>@req.CourseName</td>
+                                        <td class="text-center">@req.CreditHours</td>
+                                        <td class="text-center">
+                                            @if (req.IsRequired)
+                                            {
+                                                <span class="badge bg-danger">Compulsory</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Elective</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            @if (completed)
+                                            {
+                                                <span class="badge bg-success py-1.5 px-2.5"><i class="fa fa-check me-1"></i>Completed (@transcriptCourse?.Grade)</span>
+                                            }
+                                            else if (inProgress)
+                                            {
+                                                <span class="badge bg-info text-white py-1.5 px-2.5"><i class="fa fa-spinner fa-spin me-1"></i>In Progress</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-muted border py-1.5 px-2.5"><i class="fa fa-times me-1"></i>Not Registered</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+@model SmartAttendance.Core.DTOs.TeacherDashboardDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Instructor Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="font-weight-bold mb-1">Instructor Portal</h2>
+        <p class="text-muted m-0">Course management, QR session generation, and student registers</p>
+    </div>
+    <div>
+        <div class="card border-0 shadow-sm px-4 py-2" style="background-color: var(--primary-light); color: var(--primary-color);">
+            <small class="text-uppercase text-muted" style="font-size: 0.75rem;">Overall Attendance Rate</small>
+            <h4 class="m-0 font-weight-bold">@Model.OverallAttendanceRate%</h4>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5 fade-in-up">
+    <!-- Today Sessions -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                <span><i class="fa fa-clock me-2 text-warning"></i>Today's Sessions</span>
+                <span class="badge bg-warning text-dark font-weight-semibold">@Model.TodaySessions.Count Active</span>
+            </div>
+            <div class="card-body">
+                @if (!Model.TodaySessions.Any())
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-regular fa-calendar-times display-6 mb-2"></i>
+                        <p class="m-0">No classes scheduled today.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var session in Model.TodaySessions)
+                        {
+                            <div class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="m-0 font-weight-bold">@session.CourseCode</h6>
+                                        <small class="text-muted">@session.CourseName</small>
+                                    </div>
+                                    <a asp-action="ActiveSession" asp-route-id="@session.SessionId" class="btn btn-sm btn-outline-primary">View QR</a>
+                                </div>
+                                <div class="mt-2 d-flex justify-content-between text-muted" style="font-size: 0.8rem;">
+                                    <span><i class="fa-regular fa-clock me-1"></i>@session.StartTime.ToString(@"hh\:mm") - @session.EndTime.ToString(@"hh\:mm")</span>
+                                    <span class="badge @(session.Status == "Active" ? "bg-success" : "bg-secondary")">@session.Status</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Attendance Warning Alerts -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                <span><i class="fa fa-exclamation-circle me-2 text-danger"></i>Low Attendance Students (< 75%)</span>
+                <span class="badge bg-danger text-white">@Model.LowAttendanceStudents.Count Alerts</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 250px; overflow-y: auto;">
+                @if (!Model.LowAttendanceStudents.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa fa-check-circle text-success display-6 mb-2"></i>
+                        <p class="m-0">All enrolled students have >75% attendance. Great!</p>
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Roll Number</th>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var alert in Model.LowAttendanceStudents)
+                            {
+                                <tr>
+                                    <td class="ps-4"><strong>@alert.RollNumber</strong></td>
+                                    <td>@alert.StudentName</td>
+                                    <td>@alert.CourseName</td>
+                                    <td><strong class="text-danger">@alert.AttendancePercentage%</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Courses Grid -->
+<div class="card border-0 shadow-sm fade-in-up">
+    <div class="card-header">
+        <i class="fa fa-chalkboard me-2 text-primary"></i> My Courses Catalog
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Code</th>
+                        <th>Course Name</th>
+                        <th>Semester</th>
+                        <th>Credit Hours</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model.AssignedCourses)
+                    {
+                        <tr>
+                            <td class="ps-4"><strong>@course.CourseCode</strong></td>
+                            <td>@course.CourseName</td>
+                            <td>Semester @course.Semester</td>
+                            <td>@course.CreditHours Credits</td>
+                            <td class="text-end pe-4">
+                                <a asp-action="StartSession" asp-route-courseId="@course.CourseId" class="btn btn-sm btn-primary me-1"><i class="fa fa-plus-circle me-1"></i> Start Class</a>
+                                <a asp-action="ManageGrades" asp-route-courseId="@course.CourseId" class="btn btn-sm btn-outline-success me-1"><i class="fa fa-award me-1"></i> Grades</a>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-download me-1"></i> Reports
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                                        <li><a class="dropdown-item" asp-action="ExportPdf" asp-route-courseId="@course.CourseId"><i class="fa fa-file-pdf text-danger me-2"></i>Download PDF</a></li>
+                                        <li><a class="dropdown-item" asp-action="ExportExcel" asp-route-courseId="@course.CourseId"><i class="fa fa-file-excel text-success me-2"></i>Download Excel</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

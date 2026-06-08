@@ -1,0 +1,113 @@
+@model List<SmartAttendance.Core.Entities.HostelApplication>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Hostel Allocation Portal";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <div class="col-md-11">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header text-white py-3" style="background-color: var(--primary-color);">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-hotel me-2"></i>Hostel Room Allocations</h5>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Student</th>
+                                <th>Roll Number</th>
+                                <th>Hostel Hall</th>
+                                <th>Room Preference</th>
+                                <th>Details / Status</th>
+                                <th class="text-end pe-4" style="width: 320px;">Allocation Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa fa-bed fs-2 mb-2 d-block text-muted"></i>
+                                        No hostel applications filed.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var app in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><strong>@app.Student.User.FullName</strong></td>
+                                        <td><code>@app.Student.RollNumber</code></td>
+                                        <td>@app.HostelName</td>
+                                        <td>@app.RoomType Room</td>
+                                        <td>
+                                            @if (app.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                            else if (app.Status == "Approved")
+                                            {
+                                                <span class="badge bg-success">Approved (Room: @app.RoomNumber)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Rejected</span>
+                                            }
+                                            <small class="d-block text-muted mt-1">Pref: @(string.IsNullOrEmpty(app.Preferences) ? "None" : app.Preferences)</small>
+                                        </td>
+                                        <td class="pe-4 text-end">
+                                            @if (app.Status == "Pending")
+                                            {
+                                                <form asp-action="ApproveHostel" method="post" class="d-inline-block">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@app.Id" />
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text" name="roomNumber" class="form-control" placeholder="Room No (e.g. A-102)" required style="max-width: 150px;" />
+                                                        <button type="submit" class="btn btn-success font-weight-semibold">
+                                                            Allocate Room
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                                
+                                                <form asp-action="RejectHostel" method="post" class="d-inline-block ms-1">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@app.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger font-weight-semibold">
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">Processed</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

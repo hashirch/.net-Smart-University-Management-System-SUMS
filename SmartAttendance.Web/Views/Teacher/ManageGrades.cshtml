@@ -1,0 +1,87 @@
+@model SmartAttendance.Core.DTOs.SubmitGradesRequest
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = $"Submit Grades - {ViewBag.CourseName}";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <div class="col-md-10">
+        <!-- Error messages -->
+        <div asp-validation-summary="All" class="text-danger mb-3" style="font-size: 0.9rem;"></div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header text-white py-4 text-center d-flex flex-column align-items-center justify-content-center"
+                 style="background: linear-gradient(135deg, #900C3F, #730630);">
+                <i class="fa fa-award fs-1 mb-2"></i>
+                <h3 class="m-0 font-weight-bold">Submit Course Grades</h3>
+                <h5 class="m-0 text-white-50 mt-1">@ViewBag.CourseName (@ViewBag.CourseCode)</h5>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="ManageGrades" asp-route-courseId="@ViewBag.CourseId" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="table-light">
+                                    <th class="ps-4" style="width: 25%;">Roll Number</th>
+                                    <th style="width: 45%;">Student Name</th>
+                                    <th class="text-end pe-4" style="width: 30%;">Assign Letter Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Grades == null || !Model.Grades.Any())
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center py-5 text-muted">
+                                            <i class="fa fa-user-slash fs-2 mb-2 d-block text-muted"></i>
+                                            No students enrolled in this course.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @for (int i = 0; i < Model.Grades.Count; i++)
+                                    {
+                                        <tr>
+                                            <td class="ps-4">
+                                                <strong>@Model.Grades[i].RollNumber</strong>
+                                                <input type="hidden" asp-for="Grades[i].StudentId" />
+                                                <input type="hidden" asp-for="Grades[i].StudentName" />
+                                                <input type="hidden" asp-for="Grades[i].RollNumber" />
+                                            </td>
+                                            <td>@Model.Grades[i].StudentName</td>
+                                            <td class="text-end pe-4">
+                                                <select asp-for="Grades[i].Grade" class="form-select form-select-sm d-inline-block w-auto">
+                                                    <option value="In-Progress">-- In-Progress --</option>
+                                                    <option value="A">A (Excellent - 4.00)</option>
+                                                    <option value="B+">B+ (Very Good - 3.50)</option>
+                                                    <option value="B">B (Good - 3.00)</option>
+                                                    <option value="C+">C+ (Average - 2.50)</option>
+                                                    <option value="C">C (Satisfactory - 2.00)</option>
+                                                    <option value="D">D (Pass - 1.00)</option>
+                                                    <option value="F">F (Fail - 0.00)</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between border-top pt-4">
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                            <i class="fa fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 font-weight-semibold shadow-sm" 
+                                @(Model.Grades == null || !Model.Grades.Any() ? "disabled" : "")>
+                            <i class="fa fa-save me-2"></i>Save Student Grades
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

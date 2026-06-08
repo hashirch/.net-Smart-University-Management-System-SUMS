@@ -1,0 +1,60 @@
+@model SmartAttendance.Core.DTOs.ScanAttendanceResponse
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Success ? "Attendance Marked" : "Scan Failed";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-6 text-center">
+        <div class="card border-0 shadow-lg p-5 fade-in-up">
+            @if (Model.Success)
+            {
+                <div class="mb-4 text-success">
+                    <i class="fa-regular fa-circle-check" style="font-size: 6rem;"></i>
+                </div>
+                <h2 class="font-weight-bold text-success">Attendance Marked!</h2>
+                <p class="lead text-muted mt-2">Your check-in has been successfully registered.</p>
+
+                <div class="bg-light p-4 rounded border text-start my-4 text-muted" style="font-size: 0.95rem;">
+                    <div class="row mb-2">
+                        <div class="col-5"><strong>Student:</strong></div>
+                        <div class="col-7 text-dark">@Model.StudentName (@Model.RollNumber)</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5"><strong>Course:</strong></div>
+                        <div class="col-7 text-dark">@Model.CourseName</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5"><strong>Date/Time:</strong></div>
+                        <div class="col-7 text-dark">@Model.AttendanceDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-5"><strong>Status:</strong></div>
+                        <div class="col-7 text-success font-weight-bold"><span class="badge bg-success">@Model.Status</span></div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a asp-controller="Student" asp-action="Dashboard" class="btn btn-primary px-4">Go to My Dashboard</a>
+                </div>
+            }
+            else
+            {
+                <div class="mb-4 text-danger">
+                    <i class="fa-regular fa-circle-xmark" style="font-size: 6rem;"></i>
+                </div>
+                <h2 class="font-weight-bold text-danger">Scan Failed</h2>
+                <p class="lead text-muted mt-2">We could not record your attendance.</p>
+                
+                <div class="alert alert-danger my-4 border-dashed border-danger bg-danger-subtle text-danger p-3">
+                    <i class="fa fa-exclamation-triangle me-2"></i> @Model.Message
+                </div>
+
+                <div class="mt-4">
+                    <a asp-controller="Student" asp-action="ScanSimulator" class="btn btn-outline-secondary me-2"><i class="fa fa-redo me-1"></i> Try Again</a>
+                    <a asp-controller="Student" asp-action="Dashboard" class="btn btn-primary">Go to Dashboard</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

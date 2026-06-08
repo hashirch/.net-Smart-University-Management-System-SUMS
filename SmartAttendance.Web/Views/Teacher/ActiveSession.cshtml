@@ -1,0 +1,61 @@
+@model SmartAttendance.Core.DTOs.SessionDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Active QR Code Session";
+}
+
+<div class="row justify-content-center mt-4 fade-in-up">
+    <div class="col-md-6 text-center">
+        <div class="card border-0 shadow-sm p-4">
+            <h6 class="text-uppercase text-muted m-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Active Attendance Session</h6>
+            <h3 class="font-weight-bold text-primary mt-1 mb-2">@Model.CourseName (@Model.CourseCode)</h3>
+            <p class="text-muted" style="font-size: 0.9rem;">Students can scan this code to check-in. Do not close this page.</p>
+
+            <div class="qr-container" data-token="@Model.QRToken">
+                <img src="data:image/png;base64,@Html.Raw(Model.Base64QrCode)" alt="Session QR Code" />
+            </div>
+
+            <!-- Expiry countdown timer -->
+            <div class="countdown-timer" id="timer">--:--</div>
+            <p class="text-muted" id="statusMessage">Time remaining until QR code token expires</p>
+
+            <div class="border-top pt-4 mt-4 d-flex justify-content-around">
+                <a asp-action="SessionAttendance" asp-route-id="@Model.SessionId" class="btn btn-outline-primary"><i class="fa fa-users me-2"></i>View Student Register</a>
+                
+                <form asp-action="EndSession" asp-route-id="@Model.SessionId" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger"><i class="fa fa-stop-circle me-2"></i>End Class Session</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Expiration Countdown
+        const expiryTime = new Date("@Model.ExpiryTime.ToString("yyyy-MM-ddTHH:mm:ssZ")").getTime();
+
+        const timerInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = expiryTime - now;
+
+            if (distance < 0) {
+                clearInterval(timerInterval);
+                document.getElementById("timer").innerHTML = "EXPIRED";
+                document.getElementById("timer").style.color = "#d93025";
+                document.getElementById("statusMessage").innerHTML = "This QR code session is no longer accepting automatic scans.";
+                return;
+            }
+
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Format double digits
+            const displayMinutes = minutes < 10 ? "0" + minutes : minutes;
+            const displaySeconds = seconds < 10 ? "0" + seconds : seconds;
+
+            document.getElementById("timer").innerHTML = displayMinutes + ":" + displaySeconds;
+        }, 1000);
+    </script>
+}

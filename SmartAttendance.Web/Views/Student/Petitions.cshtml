@@ -1,0 +1,133 @@
+@model List<SmartAttendance.Core.Entities.StudentPetition>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Academic Petitions & Requests";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <!-- Petition Submission Form -->
+    <div class="col-md-5 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header text-white py-3" style="background-color: var(--primary-color);">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-file-signature me-2"></i>New Petition Request</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="SubmitPetition" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label class="form-label font-weight-semibold">Petition Type</label>
+                        <select name="petitionType" class="form-select" required>
+                            <option value="CourseWithdrawal">Course Withdrawal Request</option>
+                            <option value="SemesterWithdrawal">Semester Suspension / Withdrawal</option>
+                            <option value="ProgramTransfer">Program / Major Transfer Request</option>
+                            <option value="RegistrarRequest">Registrar Office General Certificate</option>
+                            <option value="General">General Academic Petition</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label font-weight-semibold">Request Details &amp; Justification</label>
+                        <textarea name="details" rows="5" class="form-control" 
+                                  placeholder="E.g., request withdrawal from Object Oriented Programming (CS-201) due to medical issues. Please find documents attached..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 font-weight-semibold">
+                        <i class="fa fa-file-export me-2"></i>File Official Petition
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Petitions History -->
+    <div class="col-md-7 mb-4">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-clock me-2"></i>Academic Requests Status</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Submitted Date</th>
+                                <th>Type</th>
+                                <th>Details</th>
+                                <th class="text-center">Approval Progress</th>
+                                <th>Remarks / Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No petitions filed.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var petition in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4">@petition.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td><strong>@petition.PetitionType</strong></td>
+                                        <td><small class="text-wrap d-block" style="max-width: 200px;">@petition.Details</small></td>
+                                        <td class="text-center">
+                                            @if (petition.Status == "Pending")
+                                            {
+                                                <span class="badge bg-secondary py-1.5 px-2">Pending Review</span>
+                                            }
+                                            else if (petition.Status == "ApprovedByInstructor")
+                                            {
+                                                <span class="badge bg-info text-white py-1.5 px-2">Instructor Approved</span>
+                                            }
+                                            else if (petition.Status == "ApprovedByHoD")
+                                            {
+                                                <span class="badge bg-primary py-1.5 px-2">HoD Approved</span>
+                                            }
+                                            else if (petition.Status == "Approved")
+                                            {
+                                                <span class="badge bg-success py-1.5 px-2"><i class="fa fa-check me-1"></i>Approved &amp; Closed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger py-1.5 px-2"><i class="fa fa-times me-1"></i>Rejected</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (string.IsNullOrEmpty(petition.Comments))
+                                            {
+                                                <span class="text-muted small">No comments yet</span>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-dark">@petition.Comments</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

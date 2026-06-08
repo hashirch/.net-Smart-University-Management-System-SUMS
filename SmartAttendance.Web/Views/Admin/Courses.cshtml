@@ -1,0 +1,72 @@
+@model IEnumerable<SmartAttendance.Core.DTOs.CourseDto>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Manage Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="font-weight-bold mb-1">Courses</h2>
+        <p class="text-muted m-0">Manage course catalogs, assignments, and student enrollments</p>
+    </div>
+    <div>
+        <a asp-action="CreateCourse" class="btn btn-primary"><i class="fa fa-plus me-2"></i>Add Course</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm fade-in-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Code</th>
+                        <th>Course Name</th>
+                        <th>Credits</th>
+                        <th>Semester</th>
+                        <th>Instructor</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No courses registered.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4"><strong>@item.CourseCode</strong></td>
+                                <td>@item.CourseName</td>
+                                <td>@item.CreditHours Credits</td>
+                                <td>Semester @item.Semester</td>
+                                <td>
+                                    @if (item.TeacherId.HasValue)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa fa-user-tie me-1"></i>@item.TeacherName</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="fa fa-exclamation-triangle me-1"></i>Unassigned</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="AssignStudents" asp-route-id="@item.CourseId" class="btn btn-sm btn-outline-info me-2"><i class="fa fa-user-plus"></i> Enroll Students</a>
+                                    <a asp-action="EditCourse" asp-route-id="@item.CourseId" class="btn btn-sm btn-outline-primary me-2"><i class="fa fa-edit"></i> Edit</a>
+                                    <form asp-action="DeleteCourse" asp-route-id="@item.CourseId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this course? All session history will be deleted.')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i> Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

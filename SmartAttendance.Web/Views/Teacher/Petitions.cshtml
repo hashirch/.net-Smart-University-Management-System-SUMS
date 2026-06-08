@@ -1,0 +1,124 @@
+@model List<SmartAttendance.Core.Entities.StudentPetition>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Student Petitions Review Portal";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <div class="col-md-11">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header text-white py-3" style="background-color: var(--primary-color);">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-clipboard-check me-2"></i>Student Petitions Pending Approvals</h5>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Student</th>
+                                <th>Roll Number</th>
+                                <th>Petition Type</th>
+                                <th>Details</th>
+                                <th>Current Status</th>
+                                <th class="text-center" style="width: 350px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa fa-folder-open fs-2 mb-2 d-block text-muted"></i>
+                                        No pending student petitions requiring your review.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var p in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><strong>@p.Student.User.FullName</strong></td>
+                                        <td><code>@p.Student.RollNumber</code></td>
+                                        <td><span class="badge bg-light text-dark border">@p.PetitionType</span></td>
+                                        <td><small class="text-wrap d-block" style="max-width: 200px;">@p.Details</small></td>
+                                        <td>
+                                            @if (p.Status == "Pending")
+                                            {
+                                                <span class="badge bg-secondary">Pending Instructor</span>
+                                            }
+                                            else if (p.Status == "ApprovedByInstructor")
+                                            {
+                                                <span class="badge bg-info text-white">Pending HoD</span>
+                                            }
+                                            else if (p.Status == "ApprovedByHoD")
+                                            {
+                                                <span class="badge bg-primary">Pending Dean</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">@p.Status</span>
+                                            }
+                                        </td>
+                                        <td class="pe-4 text-center">
+                                            <!-- Approve Forms by Role -->
+                                            <div class="bg-light p-2.5 rounded border mb-2">
+                                                <form asp-action="ApprovePetition" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@p.Id" />
+                                                    <div class="input-group input-group-sm mb-1.5">
+                                                        <input type="text" name="comments" class="form-control" placeholder="Optional comments..." />
+                                                    </div>
+                                                    <div class="d-flex gap-1 justify-content-center">
+                                                        <button type="submit" name="role" value="Instructor" class="btn btn-xs btn-info text-white py-1 font-weight-semibold">
+                                                            Approve (Instructor)
+                                                        </button>
+                                                        <button type="submit" name="role" value="HoD" class="btn btn-xs btn-primary py-1 font-weight-semibold">
+                                                            Approve (HoD)
+                                                        </button>
+                                                        <button type="submit" name="role" value="Dean" class="btn btn-xs btn-success py-1 font-weight-semibold">
+                                                            Approve (Dean/Final)
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            
+                                            <!-- Reject Form -->
+                                            <form asp-action="RejectPetition" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@p.Id" />
+                                                <div class="input-group input-group-sm justify-content-center">
+                                                    <input type="text" name="comments" class="form-control form-control-sm me-1" placeholder="Reason for rejection..." required style="max-width: 180px;" />
+                                                    <button type="submit" class="btn btn-sm btn-danger font-weight-semibold">
+                                                        Reject
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

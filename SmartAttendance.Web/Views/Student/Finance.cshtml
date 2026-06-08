@@ -1,0 +1,150 @@
+@model List<SmartAttendance.Core.Entities.FeeChallan>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Student Financial Portal";
+}
+
+<div class="row fade-in-up">
+    <!-- Balance Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm h-100 text-white" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <i class="fa fa-wallet fa-3x mb-3 text-white-50"></i>
+                    <h5 class="font-weight-semibold text-white-50 m-0">Outstanding Balance</h5>
+                    @{
+                        decimal unpaidTotal = Model?.Where(c => c.Status == "Unpaid").Sum(c => c.Amount) ?? 0;
+                    }
+                    <h1 class="display-5 font-weight-bold my-2 text-white">Rs. @unpaidTotal.ToString("N0")</h1>
+                </div>
+                <div>
+                    <span class="small text-white-50"><i class="fa fa-info-circle me-1"></i> Please clear pending dues to avoid class registration blocks.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Aid / Scholarship Application Form -->
+    <div class="col-md-8 mb-4">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-hand-holding-usd me-2"></i>Apply for Financial Aid / Scholarship</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="ApplyFinancialAid" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-semibold">Family Monthly Income (Rs.)</label>
+                            <input type="number" name="incomeDetails" class="form-control" placeholder="E.g., 50000" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-semibold">Requested Waiver Amount (Rs.)</label>
+                            <input type="number" name="requestedAmount" class="form-control" placeholder="E.g., 30000" required />
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label font-weight-semibold">Justification Reason</label>
+                            <textarea name="reason" rows="3" class="form-control" placeholder="Explain your financial need, sibling tuition, or medical expenses..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary font-weight-semibold px-4">
+                        <i class="fa fa-paper-plane me-2"></i>Submit Scholarship Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row fade-in-up">
+    <!-- Fee Challans and Invoices -->
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-file-invoice-dollar me-2"></i>Fee Challans &amp; Vouchers</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Challan No.</th>
+                                <th>Description</th>
+                                <th>Billing Semester</th>
+                                <th>Due Date</th>
+                                <th>Amount (Rs.)</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">No fee challans registered.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var challan in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><code>CH-@challan.Id.ToString("D5")</code></td>
+                                        <td><span class="font-weight-semibold">@challan.Description</span></td>
+                                        <td>Semester @challan.Semester</td>
+                                        <td>@challan.DueDate.ToString("yyyy-MM-dd")</td>
+                                        <td><strong>@challan.Amount.ToString("N0")</strong></td>
+                                        <td class="text-center">
+                                            @if (challan.Status == "Paid")
+                                            {
+                                                <span class="badge bg-success py-1.5 px-2.5"><i class="fa fa-check-circle me-1"></i>Paid</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger py-1.5 px-2.5"><i class="fa fa-exclamation-circle me-1"></i>Unpaid</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            @if (challan.Status == "Unpaid")
+                                            {
+                                                <form asp-action="PayChallan" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@challan.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-primary py-1 px-2.5 font-weight-semibold">
+                                                        <i class="fa fa-credit-card me-1"></i>Pay Now
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-light py-1 px-2.5 font-weight-semibold text-muted" disabled>
+                                                    <i class="fa fa-print me-1"></i>Receipt
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

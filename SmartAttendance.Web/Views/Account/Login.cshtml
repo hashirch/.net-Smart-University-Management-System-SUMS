@@ -1,0 +1,57 @@
+@model SmartAttendance.Core.DTOs.LoginRequest
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 fade-in-up">
+            <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #900C3F, #730630); color: white;">
+                <h3 class="m-0 font-weight-bold"><i class="fa fa-graduation-cap me-2"></i>Smart University</h3>
+                <p class="m-0 mt-2 text-white-50" style="font-size: 0.9rem;">Smart University Management System</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label font-weight-bold text-muted">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa fa-envelope text-muted"></i></span>
+                            <input asp-for="Email" class="form-control bg-light border-start-0" placeholder="name@university.com" required />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger" style="font-size: 0.85rem;"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <label asp-for="Password" class="form-label font-weight-bold text-muted m-0">Password</label>
+                            <a asp-action="ForgotPassword" class="text-primary" style="font-size: 0.85rem;">Forgot Password?</a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa fa-lock text-muted"></i></span>
+                            <input asp-for="Password" type="password" class="form-control bg-light border-start-0" placeholder="••••••••" required />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger" style="font-size: 0.85rem;"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 font-weight-semibold shadow-sm pulse-animation">
+                        Sign In <i class="fa fa-arrow-right ms-2"></i>
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <span class="text-muted" style="font-size: 0.9rem;">Default Demo Logins:</span>
+                    <div class="mt-2 text-start bg-light p-3 border border-dashed rounded text-muted" style="font-size: 0.8rem;">
+                        <div><strong>Admin:</strong> admin@smartattendance.com / Admin@123</div>
+                        <div><strong>Teacher:</strong> teacher@smartattendance.com / Teacher@123</div>
+                        <div><strong>Student:</strong> student@smartattendance.com / Student@123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

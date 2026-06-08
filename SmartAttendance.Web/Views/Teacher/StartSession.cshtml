@@ -1,0 +1,42 @@
+@model SmartAttendance.Core.DTOs.StartSessionRequest
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = $"Start Class - {ViewBag.CourseName}";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm fade-in-up">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-qrcode me-2"></i>Start Attendance Session</h5>
+            </div>
+            <div class="card-body p-4">
+                <h6 class="text-muted text-uppercase mb-2" style="font-size: 0.8rem;">Course Selection</h6>
+                <h4 class="font-weight-bold mb-4 text-primary">@ViewBag.CourseName</h4>
+
+                <form asp-action="StartSession" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CourseId" />
+
+                    <div class="mb-4">
+                        <label asp-for="DurationMinutes" class="form-label font-weight-bold text-muted">Session Duration (Active QR Expiry)</label>
+                        <select asp-for="DurationMinutes" class="form-select">
+                            <option value="2" selected>2 Minutes (Default - High Security)</option>
+                            <option value="5">5 Minutes</option>
+                            <option value="10">10 Minutes</option>
+                            <option value="15">15 Minutes</option>
+                            <option value="30">30 Minutes</option>
+                            <option value="60">1 Hour</option>
+                        </select>
+                        <small class="text-muted mt-1 d-block"><i class="fa fa-info-circle me-1"></i>QR Code will automatically expire after the selected duration.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-2"></i>Cancel</a>
+                        <button type="submit" class="btn btn-primary">Generate QR & Start <i class="fa fa-arrow-right ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

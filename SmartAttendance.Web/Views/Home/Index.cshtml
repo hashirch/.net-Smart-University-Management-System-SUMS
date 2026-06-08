@@ -1,0 +1,104 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Select Portal - Smart University Management System";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-12 text-center mb-5 fade-in-up">
+        <h1 class="display-4 font-weight-bold text-primary mb-2" style="font-family: 'Outfit', sans-serif;">Smart University Management System</h1>
+        <p class="text-muted fs-5">Please select your portal to sign in and access your workspace.</p>
+    </div>
+
+    <div class="col-md-4 mb-4 fade-in-up" style="animation-delay: 0.1s;">
+        <a href="http://localhost:5001" class="portal-card-link text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm portal-card admin-portal">
+                <div class="card-body text-center p-5">
+                    <div class="portal-icon-wrapper mb-4">
+                        <i class="fa fa-user-shield fs-1"></i>
+                    </div>
+                    <h3 class="font-weight-bold card-title mb-3" style="font-family: 'Outfit', sans-serif;">Admin Portal</h3>
+                    <p class="text-muted">Manage departments, programs, enrollments, courses, students, and system instructors.</p>
+                    <span class="btn btn-outline-primary mt-3 font-weight-semibold">Enter Portal <i class="fa fa-arrow-right ms-2"></i></span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 mb-4 fade-in-up" style="animation-delay: 0.2s;">
+        <a href="http://localhost:5002" class="portal-card-link text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm portal-card teacher-portal">
+                <div class="card-body text-center p-5">
+                    <div class="portal-icon-wrapper mb-4">
+                        <i class="fa fa-chalkboard-user fs-1"></i>
+                    </div>
+                    <h3 class="font-weight-bold card-title mb-3" style="font-family: 'Outfit', sans-serif;">Teacher Portal</h3>
+                    <p class="text-muted">Generate QR code sessions, track class check-ins, manage attendance records, and download reports.</p>
+                    <span class="btn btn-outline-primary mt-3 font-weight-semibold">Enter Portal <i class="fa fa-arrow-right ms-2"></i></span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 mb-4 fade-in-up" style="animation-delay: 0.3s;">
+        <a href="http://localhost:5003" class="portal-card-link text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm portal-card student-portal">
+                <div class="card-body text-center p-5">
+                    <div class="portal-icon-wrapper mb-4">
+                        <i class="fa fa-graduation-cap fs-1"></i>
+                    </div>
+                    <h3 class="font-weight-bold card-title mb-3" style="font-family: 'Outfit', sans-serif;">Student Portal</h3>
+                    <p class="text-muted">Scan QR codes to check-in to classes, review personal attendance history, and download reports.</p>
+                    <span class="btn btn-outline-primary mt-3 font-weight-semibold">Enter Portal <i class="fa fa-arrow-right ms-2"></i></span>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+    .portal-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        border: 2px solid transparent !important;
+        border-radius: 16px;
+        background: var(--card-bg);
+    }
+    .portal-card-link:hover .portal-card {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px var(--shadow-color) !important;
+        border-color: var(--primary-color) !important;
+    }
+    .portal-icon-wrapper {
+        width: 90px;
+        height: 90px;
+        margin: 0 auto;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    .admin-portal .portal-icon-wrapper {
+        background-color: rgba(144, 12, 63, 0.1);
+        color: #900C3F;
+    }
+    .admin-portal:hover .portal-icon-wrapper {
+        background-color: #900C3F;
+        color: #ffffff;
+    }
+    .teacher-portal .portal-icon-wrapper {
+        background-color: rgba(13, 148, 136, 0.1);
+        color: #0d9488;
+    }
+    .teacher-portal:hover .portal-icon-wrapper {
+        background-color: #0d9488;
+        color: #ffffff;
+    }
+    .student-portal .portal-icon-wrapper {
+        background-color: rgba(79, 70, 229, 0.1);
+        color: #4f46e5;
+    }
+    .student-portal:hover .portal-icon-wrapper {
+        background-color: #4f46e5;
+        color: #ffffff;
+    }
+</style>

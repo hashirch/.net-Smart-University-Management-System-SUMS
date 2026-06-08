@@ -1,0 +1,144 @@
+@model SmartAttendance.Core.DTOs.StudentTranscriptDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Academic Transcript";
+}
+
+<div class="row g-4 fade-in-up">
+    <!-- Header Card -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm p-4 text-white" style="background: linear-gradient(135deg, #1e1e2d, #2d2d44);">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h6 class="text-uppercase text-white-50 m-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Student Official Record</h6>
+                    <h2 class="font-weight-bold mt-1 mb-2">@Model.StudentName</h2>
+                    <p class="text-white-50 m-0" style="font-size: 0.95rem;">
+                        <strong>Roll Number:</strong> @Model.RollNumber &bull; 
+                        <strong>Program:</strong> @Model.ProgramName &bull; 
+                        <strong>Semester:</strong> @Model.Semester
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <button onclick="window.print()" class="btn btn-outline-light"><i class="fa fa-print me-2"></i>Print Transcript</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 p-4 text-center d-flex flex-column align-items-center justify-content-center">
+            <h6 class="text-uppercase text-muted mb-3" style="font-size: 0.75rem;">Cumulative GPA (CGPA)</h6>
+            <div class="rounded-circle d-flex align-items-center justify-content-center border border-5 shadow-sm" 
+                 style="width: 140px; height: 140px; border-color: var(--primary-color) !important; color: var(--primary-color);">
+                <div class="text-center">
+                    <span class="display-4 font-weight-bold">@Model.CGPA.ToString("0.00")</span>
+                    <small class="d-block text-muted" style="font-size: 0.7rem;">Out of 4.00</small>
+                </div>
+            </div>
+            <p class="text-muted mt-3 mb-0" style="font-size: 0.85rem;">Calculated based on all completed courses with letter grades.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 p-4 text-center d-flex flex-column align-items-center justify-content-center">
+            <h6 class="text-uppercase text-muted mb-3" style="font-size: 0.75rem;">Credits Registered</h6>
+            <div class="rounded-circle d-flex align-items-center justify-content-center border border-5 shadow-sm" 
+                 style="width: 140px; height: 140px; border-color: #0d9488 !important; color: #0d9488;">
+                <div class="text-center">
+                    <span class="display-4 font-weight-bold">@Model.TotalCreditsRegistered</span>
+                    <small class="d-block text-muted" style="font-size: 0.7rem;">Credits</small>
+                </div>
+            </div>
+            <p class="text-muted mt-3 mb-0" style="font-size: 0.85rem;">Total workload registered in all active and completed semesters.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 p-4 text-center d-flex flex-column align-items-center justify-content-center">
+            <h6 class="text-uppercase text-muted mb-3" style="font-size: 0.75rem;">Credits Earned</h6>
+            <div class="rounded-circle d-flex align-items-center justify-content-center border border-5 shadow-sm" 
+                 style="width: 140px; height: 140px; border-color: #4f46e5 !important; color: #4f46e5;">
+                <div class="text-center">
+                    <span class="display-4 font-weight-bold">@Model.TotalCreditsEarned</span>
+                    <small class="d-block text-muted" style="font-size: 0.7rem;">Credits</small>
+                </div>
+            </div>
+            <p class="text-muted mt-3 mb-0" style="font-size: 0.85rem;">Total course credits successfully cleared with a passing grade (non-F).</p>
+        </div>
+    </div>
+
+    <!-- Course Records Table -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent py-3 font-weight-bold">
+                <i class="fa fa-folder-open text-primary me-2"></i>Academic Coursework Record
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Course Code</th>
+                                <th>Course Name</th>
+                                <th class="text-center">Credit Hours</th>
+                                <th class="text-center">Letter Grade</th>
+                                <th class="text-center">Grade Points</th>
+                                <th class="text-end pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Courses.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa fa-circle-xmark fs-2 mb-2 d-block text-muted"></i>
+                                        No courses registered.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var c in Model.Courses)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><strong>@c.CourseCode</strong></td>
+                                        <td>@c.CourseName</td>
+                                        <td class="text-center">@c.CreditHours</td>
+                                        <td class="text-center font-weight-bold">
+                                            @if (string.IsNullOrEmpty(c.Grade))
+                                            {
+                                                <span class="text-muted">--</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="@(c.Grade == "F" ? "text-danger" : "text-success")">@c.Grade</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @(c.GradePoints.HasValue ? c.GradePoints.Value.ToString("0.00") : "--")
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            @if (string.IsNullOrEmpty(c.Grade))
+                                            {
+                                                <span class="badge bg-warning text-dark"><i class="fa fa-spinner fa-spin me-1"></i>In-Progress</span>
+                                            }
+                                            else if (c.Grade == "F")
+                                            {
+                                                <span class="badge bg-danger">Failed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">Passed</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

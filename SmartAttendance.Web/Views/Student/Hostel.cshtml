@@ -1,0 +1,166 @@
+@model List<SmartAttendance.Core.Entities.HostelApplication>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Hostel & Residency Management";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <!-- Application Form -->
+    <div class="col-md-5 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header text-white py-3" style="background-color: var(--primary-color);">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-file-invoice me-2"></i>Apply for Accommodation</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="ApplyHostel" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label class="form-label font-weight-semibold">Select Hostel/Residence Hall</label>
+                        <select name="hostelName" class="form-select" required>
+                            <option value="Jinnah Hall">Jinnah Hall (Men's Residence)</option>
+                            <option value="Iqbal Hall">Iqbal Hall (Men's Residence)</option>
+                            <option value="Fatima Hall">Fatima Hall (Women's Residence)</option>
+                            <option value="Ayesha Hall">Ayesha Hall (Women's Residence)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label font-weight-semibold">Room Type Preference</label>
+                        <select name="roomType" class="form-select" required>
+                            <option value="Single">Single Occupancy</option>
+                            <option value="Double">Double Occupancy</option>
+                            <option value="Triple">Triple Occupancy</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label font-weight-semibold">Special Preferences / Medical Notes</label>
+                        <textarea name="preferences" rows="4" class="form-control" placeholder="E.g., ground floor room, wheel-chair accessible, allergic to dust..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 font-weight-semibold">
+                        <i class="fa fa-paper-plane me-2"></i>Submit Hostel Application
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Allocation and Application History -->
+    <div class="col-md-7 mb-4">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-bed me-2"></i>Current Room Allocation</h5>
+            </div>
+            <div class="card-body">
+                @{
+                    var approvedApp = Model?.FirstOrDefault(a => a.Status == "Approved");
+                }
+                @if (approvedApp != null)
+                {
+                    <div class="p-4 rounded border border-success bg-light mb-0">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="m-0 text-success font-weight-bold"><i class="fa fa-check-circle me-2"></i>Residency Active</h5>
+                            <span class="badge bg-success py-2 px-3">Room Allocated</span>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-2">
+                                <span class="text-muted d-block small">Residence Hall</span>
+                                <strong class="fs-5">@approvedApp.HostelName</strong>
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <span class="text-muted d-block small">Room Number</span>
+                                <strong class="fs-5 text-primary">@approvedApp.RoomNumber</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block small">Occupancy Type</span>
+                                <strong>@approvedApp.RoomType Room</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block small">Allocation Date</span>
+                                <strong>@approvedApp.ApplicationDate.ToString("MMMM dd, yyyy")</strong>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa fa-door-closed fs-1 mb-2 text-muted"></i>
+                        <p class="m-0">No active hostel room allocated.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 font-weight-bold text-dark"><i class="fa fa-history me-2"></i>Application History</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="ps-4">Date</th>
+                                <th>Hostel Name</th>
+                                <th>Room Type</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted">No applications submitted yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var app in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4">@app.ApplicationDate.ToString("yyyy-MM-dd")</td>
+                                        <td>@app.HostelName</td>
+                                        <td>@app.RoomType</td>
+                                        <td class="text-center">
+                                            @if (app.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark py-1.5 px-2.5">Pending</span>
+                                            }
+                                            else if (app.Status == "Approved")
+                                            {
+                                                <span class="badge bg-success py-1.5 px-2.5">Approved</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger py-1.5 px-2.5">Rejected</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

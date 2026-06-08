@@ -1,0 +1,112 @@
+@model List<SmartAttendance.Core.Entities.Student>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Academic Advising Dashboard";
+}
+
+<div class="row justify-content-center fade-in-up">
+    <div class="col-md-11">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header text-white py-4 text-center d-flex flex-column align-items-center justify-content-center"
+                 style="background: linear-gradient(135deg, #1e1b4b, #312e81);">
+                <i class="fa fa-user-friends fs-1 mb-2"></i>
+                <h3 class="m-0 font-weight-bold">Academic Advising Dashboard</h3>
+                <p class="m-0 text-white-50 mt-1 fs-6">Review progress, recommend courses, and manage your advisees</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="col-12 text-center py-5 text-muted">
+                            <i class="fa fa-user-slash fs-2 mb-2 d-block text-muted"></i>
+                            You have no assigned advisee students.
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var s in Model)
+                        {
+                            <div class="col-lg-6 col-md-12">
+                                <div class="card border border-light shadow-sm p-4 h-100">
+                                    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                                        <div>
+                                            <h5 class="font-weight-bold text-dark m-0">@s.User.FullName</h5>
+                                            <code class="text-primary fs-6">@s.RollNumber</code>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-light text-dark border">@s.Program.ProgramName</span>
+                                            <span class="badge bg-secondary ms-1">Semester @s.Semester</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-sm-6 mb-2">
+                                            <span class="text-muted d-block small text-uppercase">Email</span>
+                                            <span class="font-weight-semibold">@s.User.Email</span>
+                                        </div>
+                                        <div class="col-sm-6 mb-2">
+                                            <span class="text-muted d-block small text-uppercase">Emergency Contact</span>
+                                            <span class="font-weight-semibold">@s.EmergencyContactName (@s.EmergencyContactPhone)</span>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block small text-uppercase">Bio-Data Verification</span>
+                                            @if (s.BioDataVerified)
+                                            {
+                                                <span class="badge bg-success"><i class="fa fa-check-circle me-1"></i>Verified</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark"><i class="fa fa-clock me-1"></i>Pending Verification</span>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- Recommendations Form -->
+                                    <div class="bg-light p-3 rounded mb-3">
+                                        <h6 class="font-weight-bold text-dark mb-2"><i class="fa fa-plus-circle me-1"></i>Recommend Courses</h6>
+                                        <form asp-action="RecommendCourses" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="studentId" value="@s.StudentId" />
+                                            <div class="mb-2">
+                                                <input type="text" name="recommendedCourses" class="form-control form-control-sm" placeholder="E.g., CS-203, CS-204" required />
+                                            </div>
+                                            <div class="mb-2">
+                                                <input type="text" name="notes" class="form-control form-control-sm" placeholder="Advising notes/comments" required />
+                                            </div>
+                                            <button type="submit" class="btn btn-sm btn-primary py-1 px-3">
+                                                Submit Recommendation
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end">
+                                        <a asp-action="AdviseeTranscript" asp-route-id="@s.StudentId" class="btn btn-sm btn-outline-dark font-weight-semibold">
+                                            <i class="fa fa-award me-1"></i>Inspect Transcript &amp; GPA
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

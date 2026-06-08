@@ -1,0 +1,128 @@
+@model SmartAttendance.Core.Entities.Student
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Academic Profile";
+}
+
+<div class="row justify-content-center mt-4 fade-in-up">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <!-- Header banner -->
+            <div class="card-header text-white p-5 text-center d-flex flex-column align-items-center justify-content-center" 
+                 style="background: linear-gradient(135deg, #900C3F, #730630);">
+                <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center mb-3 shadow-sm" 
+                     style="width: 90px; height: 90px; font-size: 2.2rem; font-weight: 700; color: #900C3F !important;">
+                    @Model.User.FullName.Substring(0, 1)
+                </div>
+                <h3 class="m-0 font-weight-bold">@Model.User.FullName</h3>
+                <p class="m-0 text-white-50 mt-1 fs-6">Enrolled Student &bull; @Model.RollNumber</p>
+                <div class="mt-2">
+                    @if (Model.BioDataVerified)
+                    {
+                        <span class="badge bg-success py-1.5 px-3"><i class="fa fa-check-circle me-1"></i>Bio-Data Verified</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark py-1.5 px-3"><i class="fa fa-exclamation-triangle me-1"></i>Unverified Bio-Data</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Profile Details Body -->
+            <div class="card-body p-5">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-envelope text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Email Address</small>
+                                <strong>@Model.User.Email</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-phone text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Phone Number</small>
+                                <strong>@(string.IsNullOrEmpty(Model.User.Phone) ? "Not Provided" : Model.User.Phone)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-building text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Academic Department</small>
+                                <strong>@Model.Department.DepartmentName (@Model.Department.DepartmentCode)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-book-open text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Degree Program</small>
+                                <strong>@Model.Program.ProgramName</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-user-tie text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Faculty Advisor</small>
+                                <strong>@(Model.Advisor?.User?.FullName ?? "No Advisor Assigned")</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-calendar-alt text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Current Semester</small>
+                                <strong>Semester @Model.Semester</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-map-marker-alt text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Residential / Postal Address</small>
+                                <strong>@(string.IsNullOrEmpty(Model.Address) ? "No Address Filed" : Model.Address)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-id-card text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Emergency Contact Name</small>
+                                <strong>@(string.IsNullOrEmpty(Model.EmergencyContactName) ? "Not Provided" : Model.EmergencyContactName)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center border-bottom pb-3">
+                            <div class="text-primary me-3 fs-3" style="width: 40px;"><i class="fa fa-phone-alt text-muted"></i></div>
+                            <div>
+                                <small class="text-uppercase text-muted d-block" style="font-size: 0.75rem;">Emergency Contact Phone</small>
+                                <strong>@(string.IsNullOrEmpty(Model.EmergencyContactPhone) ? "Not Provided" : Model.EmergencyContactPhone)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-flex justify-content-between align-items-center">
+                    <a asp-action="Dashboard" class="btn btn-outline-secondary px-4 py-2 font-weight-semibold shadow-sm">
+                        <i class="fa fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                    <a asp-action="UpdateProfile" class="btn btn-primary px-4 py-2 font-weight-semibold shadow-sm">
+                        <i class="fa fa-user-edit me-2"></i>Update Profile &amp; Verify Bio-Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

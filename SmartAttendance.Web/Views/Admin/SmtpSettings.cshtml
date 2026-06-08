@@ -1,0 +1,73 @@
+@model SmartAttendance.Core.Entities.SmtpSettings
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "SMTP Email Configurations";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm fade-in-up">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0 font-weight-bold"><i class="fa fa-envelope-open-text me-2"></i>SMTP Email Settings</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="SmtpSettings" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="SettingId" />
+
+                    <div class="mb-3">
+                        <label asp-for="Server" class="form-label font-weight-bold text-muted">SMTP Server Host</label>
+                        <input asp-for="Server" class="form-control" placeholder="e.g. smtp.gmail.com" required />
+                        <span asp-validation-for="Server" class="text-danger"></span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Port" class="form-label font-weight-bold text-muted">Port</label>
+                            <input asp-for="Port" type="number" class="form-control" placeholder="e.g. 587" required />
+                            <span asp-validation-for="Port" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EnableSsl" class="form-label font-weight-bold text-muted me-3">Enable SSL/TLS</label>
+                            <div class="form-check form-switch mt-2">
+                                <input asp-for="EnableSsl" type="checkbox" class="form-check-input" />
+                                <label class="form-check-label text-muted">Secure Connection</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="SenderName" class="form-label font-weight-bold text-muted">Sender Display Name</label>
+                            <input asp-for="SenderName" class="form-control" placeholder="Smart Attendance Warning System" required />
+                            <span asp-validation-for="SenderName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SenderEmail" class="form-label font-weight-bold text-muted">Sender Email Address</label>
+                            <input asp-for="SenderEmail" type="email" class="form-control" placeholder="noreply@university.com" required />
+                            <span asp-validation-for="SenderEmail" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Username" class="form-label font-weight-bold text-muted">SMTP Username</label>
+                            <input asp-for="Username" class="form-control" placeholder="username@gmail.com" />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label font-weight-bold text-muted">SMTP Password</label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-2"></i>Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Configuration <i class="fa fa-save ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
